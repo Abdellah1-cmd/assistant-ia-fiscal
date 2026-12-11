@@ -1,5 +1,7 @@
 # Guide : ouvrir l'Assistant IA Fiscal Marocain
 
+Lien du projet GitHub : https://github.com/Abdellah1-cmd/assistant-ia-fiscal
+
 Ce guide explique comment ouvrir l'interface de l'assistant avec GitHub Codespaces, étape par étape. Aucune installation n'est nécessaire sur votre ordinateur.
 
 ## Avant de commencer : une clé OpenRouter
@@ -8,7 +10,7 @@ L'assistant utilise le modèle Claude (Anthropic) via OpenRouter. Il faut une cl
 créez-la sur https://openrouter.ai/keys et ajoutez du crédit sur https://openrouter.ai/settings/credits.
 
 ## Étape 1 : ouvrir le bouton « Code »
-Sur la page du dépôt GitHub, cliquer sur le bouton vert « Code ».
+Sur la page du dépôt GitHub (https://github.com/Abdellah1-cmd/assistant-ia-fiscal), cliquer sur le bouton vert « Code ».
 
 ## Étape 2 : choisir l'onglet « Codespaces »
 Dans le menu qui s'ouvre, cliquer sur l'onglet « Codespaces », puis sur « Create codespace on main ».
