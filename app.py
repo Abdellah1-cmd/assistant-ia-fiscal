@@ -29,8 +29,15 @@ with st.sidebar:
     st.write("Réponses fondées sur le CGI 2021-2025, les notes circulaires DGI, le Code du travail, "
              "le DOC, le Code de commerce et d'autres textes marocains. Chaque règle est suivie de sa référence.")
     cle = os.environ.get("OPENROUTER_API_KEY", "")
+    if not cle:  # Streamlit Community Cloud: key stored in the app's Secrets, never in the repo
+        try:
+            cle = str(st.secrets.get("OPENROUTER_API_KEY", "")).strip()
+        except Exception:
+            cle = ""
+        if cle:
+            os.environ["OPENROUTER_API_KEY"] = cle
     if cle:
-        st.success("Clé OpenRouter détectée.")
+        st.success("Prêt : clé API configurée.")
     else:
         saisie = st.text_input("Clé API OpenRouter", type="password",
                                help="Créez une clé sur openrouter.ai/keys. Elle reste dans cette session et n'est enregistrée nulle part.")

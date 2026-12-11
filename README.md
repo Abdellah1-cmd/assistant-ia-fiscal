@@ -13,3 +13,9 @@ uniquement à partir des textes de la base et cite la source (document et articl
 - `tests/` : 30 questions de test et leurs sources attendues (`python tests/run_answers.py database resultats.md`).
 
 La clé OpenRouter est lue dans la variable d'environnement `OPENROUTER_API_KEY` ou saisie dans l'interface. Elle n'est jamais enregistrée dans le dépôt.
+
+## Mise en ligne (Streamlit Community Cloud)
+1. Sur https://share.streamlit.io, se connecter avec GitHub et autoriser l'accès au dépôt.
+2. « Create app » > « Deploy a public app from GitHub » : dépôt `assistant-ia-fiscal`, branche `main`, fichier `app.py`.
+3. « Advanced settings » : Python 3.12 ; dans « Secrets », coller `OPENROUTER_API_KEY = "votre-clé"`.
+4. « Deploy ». Le lien `https://….streamlit.app` s'ouvre sans installation. La clé reste dans les Secrets de Streamlit, jamais dans le dépôt.
