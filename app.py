@@ -2,7 +2,7 @@
 Lancer : streamlit run app.py --server.address 0.0.0.0"""
 import os
 import streamlit as st
-from engine.agent import TaxAgent
+from engine.agent import TaxAgent, OPENROUTER_MODEL, PAID_MODEL
 
 DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "database")
 EXEMPLES = [
@@ -16,9 +16,12 @@ NOMS_OUTILS = {"rechercher": "Recherche", "lire_article": "Lecture", "comparer_v
 st.set_page_config(page_title="Assistant IA Fiscal Marocain", page_icon="⚖️", layout="centered")
 
 
+MODELES = {"Gratuit (Nemotron, sans crédit)": OPENROUTER_MODEL, "Claude Opus (payant, meilleure qualité)": PAID_MODEL}
+
+
 @st.cache_resource(show_spinner="Chargement de la base juridique…")
-def charger_agent(_cle):
-    return TaxAgent(DB, backend="openrouter")
+def charger_agent(_cle, modele):
+    return TaxAgent(DB, backend="openrouter", model=modele)
 
 
 with st.sidebar:
@@ -34,6 +37,10 @@ with st.sidebar:
         if saisie:
             os.environ["OPENROUTER_API_KEY"] = saisie.strip()
             cle = saisie.strip()
+    defaut = os.environ.get("TAX_MODEL")
+    choix = st.radio("Modèle", list(MODELES), index=0,
+                     help="Le modèle gratuit fonctionne sans crédit OpenRouter, avec une limite de requêtes par jour.")
+    modele = defaut or MODELES[choix]
     if st.button("Nouvelle conversation"):
         st.session_state.messages = []
     st.caption("Information générale, pas un conseil fiscal ou juridique. La base s'arrête à la loi de finances 2025.")
@@ -71,13 +78,16 @@ if question:
                 entree = ", ".join(str(v) for v in e["input"].values())
                 statut.write(f"{NOMS_OUTILS.get(e['name'], e['name'])} : {entree}")
             try:
-                r = charger_agent(cle).ask(question, history=historique, on_event=suivi)
+                r = charger_agent(cle, modele).ask(question, history=historique, on_event=suivi)
                 statut.update(label=f"{len(r['tool_calls'])} consultations de la base", state="complete")
             except Exception as e:
                 statut.update(label="Erreur", state="error")
                 msg = str(e)
                 if "402" in msg:
                     msg = "Crédit OpenRouter insuffisant. Ajoutez du crédit sur openrouter.ai/settings/credits."
+                elif "429" in msg:
+                    msg = ("Limite de requêtes gratuites atteinte (modèle gratuit très demandé ou quota du jour épuisé). "
+                           "Réessayez dans une minute, ou demain.")
                 elif "401" in msg:
                     msg = "Clé OpenRouter invalide."
                 st.error(msg)

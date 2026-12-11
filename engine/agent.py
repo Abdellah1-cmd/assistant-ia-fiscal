@@ -10,7 +10,10 @@ import httpx
 from .search import LegalDB, fold
 
 MODEL = "claude-opus-5-5"                       # direct Anthropic API
-OPENROUTER_MODEL = "anthropic/claude-opus-5.5"   # same model through OpenRouter
+OPENROUTER_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"   # free model (works with a $0 balance)
+# tried in order by OpenRouter when the first one is busy or rate-limited
+OPENROUTER_FALLBACKS = ["meta/muse-ember-1.1:free", "google/gemma-4-31b-it:free"]
+PAID_MODEL = "anthropic/claude-opus-5.5"   # best quality, needs OpenRouter credit
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 MAX_TOOL_ROUNDS = 8
 
@@ -192,7 +195,9 @@ class TaxAgent:
         headers = {"Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}", "X-Title": "Assistant fiscal"}
         calls, usage = [], {"input": 0, "output": 0, "cache_read": 0, "cost_usd": 0.0}
         for _ in range(MAX_TOOL_ROUNDS + 1):
-            body = {"model": self.model, "messages": messages, "tools": tools, "max_tokens": 16000,
+            body = {"model": self.model, "messages": messages,
+                    **({"models": [self.model] + [m for m in OPENROUTER_FALLBACKS if m != self.model]}
+                       if self.model.endswith(":free") else {}), "tools": tools, "max_tokens": 16000,
                     "reasoning": {"effort": self.effort}, "usage": {"include": True}}
             r = self.http.post(OPENROUTER_URL, headers=headers, json=body)
             if r.status_code != 200:

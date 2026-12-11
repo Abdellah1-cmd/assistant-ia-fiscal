@@ -6,8 +6,9 @@ Ce guide explique comment ouvrir l'interface de l'assistant avec GitHub Codespac
 
 ## Avant de commencer : une clé OpenRouter
 
-L'assistant utilise le modèle Claude (Anthropic) via OpenRouter. Il faut une clé API OpenRouter avec un peu de crédit (quelques centimes de dollar par question) :
-créez-la sur https://openrouter.ai/keys et ajoutez du crédit sur https://openrouter.ai/settings/credits.
+L'assistant passe par OpenRouter. Il faut une clé API, gratuite : créez un compte sur https://openrouter.ai puis une clé sur https://openrouter.ai/keys.
+Par défaut l'assistant utilise un modèle gratuit (aucun crédit nécessaire), avec une limite de requêtes par jour : une question consomme 3 à 5 requêtes.
+Pour la meilleure qualité, choisir « Claude Opus (payant) » dans la barre latérale ; cela demande du crédit OpenRouter.
 
 ## Étape 1 : ouvrir le bouton « Code »
 Sur la page du dépôt GitHub (https://github.com/Abdellah1-cmd/assistant-ia-fiscal), cliquer sur le bouton vert « Code ».
@@ -27,6 +28,7 @@ Cliquer sur le bouton vert « Ouvrir dans un navigateur » (Open in Browser) qui
 ## Étape 5 : saisir la clé et poser une question
 Dans la barre latérale, coller la clé OpenRouter (elle reste dans la session et n'est enregistrée nulle part).
 Poser ensuite une question, ou cliquer sur un des exemples.
+Si un message indique que la limite gratuite est atteinte, réessayer une minute plus tard.
 
 ## Résultat
 L'assistant cherche dans les textes (CGI 2021-2025, notes circulaires DGI, Code du travail, DOC, Code de commerce, lois sur les sociétés, CNSS…) et répond en français. Chaque règle est suivie de sa référence, par exemple (CGI 2025, art. 19-I-A), et la réponse se termine par une section « Références ».
