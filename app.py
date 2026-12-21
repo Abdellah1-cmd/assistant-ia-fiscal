@@ -16,7 +16,7 @@ NOMS_OUTILS = {"rechercher": "Recherche", "lire_article": "Lecture", "comparer_v
 st.set_page_config(page_title="Assistant IA Fiscal Marocain", page_icon="⚖️", layout="centered")
 
 
-MODELES = {"Gratuit (Nemotron, sans crédit)": OPENROUTER_MODEL, "Claude Opus (payant, meilleure qualité)": PAID_MODEL}
+MODELES = {"Gratuit (choix automatique, sans crédit)": OPENROUTER_MODEL, "Claude Opus (payant, meilleure qualité)": PAID_MODEL}
 
 
 @st.cache_resource(show_spinner="Chargement de la base juridique…")
@@ -85,7 +85,8 @@ if question:
                 entree = ", ".join(str(v) for v in e["input"].values())
                 statut.write(f"{NOMS_OUTILS.get(e['name'], e['name'])} : {entree}")
             try:
-                r = charger_agent(cle, modele).ask(question, history=historique, on_event=suivi)
+                agent = charger_agent(cle, modele)
+                r = agent.ask(question, history=historique, on_event=suivi)
                 statut.update(label=f"{len(r['tool_calls'])} consultations de la base", state="complete")
             except Exception as e:
                 statut.update(label="Erreur", state="error")
@@ -93,8 +94,8 @@ if question:
                 if "402" in msg:
                     msg = "Crédit OpenRouter insuffisant. Ajoutez du crédit sur openrouter.ai/settings/credits."
                 elif "429" in msg:
-                    msg = ("Limite de requêtes gratuites atteinte (modèle gratuit très demandé ou quota du jour épuisé). "
-                           "Réessayez dans une minute, ou demain.")
+                    msg = ("Tous les modèles gratuits sont saturés en ce moment. Réessayez dans quelques minutes. "
+                           "Pour un service fiable, ajoutez quelques dollars de crédit OpenRouter et choisissez un modèle payant.")
                 elif "401" in msg:
                     msg = "Clé OpenRouter invalide."
                 st.error(msg)
@@ -102,7 +103,7 @@ if question:
                 st.stop()
         st.markdown(r["answer"])
         cout = r["usage"].get("cost_usd") or 0
-        details = f"Coût de la réponse : {cout:.3f} $" if cout else ""
+        details = f"Modèle : {getattr(agent, 'last_model', modele)}" + (f" · coût : {cout:.3f} $" if cout else "")
         if details:
             st.caption(details)
     st.session_state.messages.append({"role": "assistant", "content": r["answer"], "details": details})

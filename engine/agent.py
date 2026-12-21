@@ -10,9 +10,14 @@ import httpx
 from .search import LegalDB, fold
 
 MODEL = "claude-opus-5-5"                       # direct Anthropic API
-OPENROUTER_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"   # free model (works with a $0 balance)
-# tried in order by OpenRouter when the first one is busy or rate-limited
-OPENROUTER_FALLBACKS = ["meta/muse-ember-1.1:free", "google/gemma-4-31b-it:free"]
+OPENROUTER_MODEL = "auto-free"   # pick a working free model (works with a $0 balance)
+# Free models come and go and are often rate-limited, so the list is read live from OpenRouter
+# and the agent moves to the next one when a model is busy, degraded or no longer free.
+FREE_PREFERRED = ["nvidia/nemotron-3-ultra", "nvidia/nemotron-3.5-super", "z-ai/glm", "google/gemma-4-31b",
+                  "meta/muse", "google/gemma-4-26b", "prime-intellect/intellect", "nvidia/nemotron-3.5-lightning"]
+FREE_EXCLUDE = ["1.7b", "nano", "toolcall", "flint", "~"]
+OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models"
+RETRY_STATUSES = {400, 402, 404, 408, 409, 429, 500, 502, 503, 504, 529}
 PAID_MODEL = "anthropic/claude-opus-5.5"   # best quality, needs OpenRouter credit
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 MAX_TOOL_ROUNDS = 8
@@ -113,6 +118,25 @@ def _diff(ta, tb):
     return removed, added
 
 
+_free_cache = {"t": 0, "models": []}
+
+
+def free_models(http):
+    """Free OpenRouter models that support tool calling, best first (cached for 30 minutes)."""
+    import time
+    if _free_cache["models"] and time.time() - _free_cache["t"] < 1800:
+        return _free_cache["models"]
+    try:
+        data = http.get(OPENROUTER_MODELS_URL, timeout=20).json()["data"]
+    except Exception:
+        return _free_cache["models"]
+    ids = [m["id"] for m in data if m["id"].endswith(":free") and "tools" in (m.get("supported_parameters") or [])
+           and (m.get("context_length") or 0) >= 64000 and not any(x in m["id"] for x in FREE_EXCLUDE)]
+    rank = lambda i: next((n for n, pref in enumerate(FREE_PREFERRED) if i.startswith(pref)), len(FREE_PREFERRED))
+    _free_cache.update(t=time.time(), models=sorted(ids, key=rank))
+    return _free_cache["models"]
+
+
 class TaxAgent:
     """backend: "anthropic" (ANTHROPIC_API_KEY) or "openrouter" (OPENROUTER_API_KEY).
     By default the Anthropic API is used when its key is set, otherwise OpenRouter."""
@@ -194,17 +218,34 @@ class TaxAgent:
         messages = [{"role": "system", "content": SYSTEM}] + list(history or []) + [{"role": "user", "content": question}]
         headers = {"Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}", "X-Title": "Assistant fiscal"}
         calls, usage = [], {"input": 0, "output": 0, "cache_read": 0, "cost_usd": 0.0}
+        auto = self.model in ("auto-free", "auto") or self.model.endswith(":free")
+        candidates = ([self.model] if self.model.endswith(":free") else []) + (free_models(self.http) if auto else [])
+        candidates = list(dict.fromkeys(candidates)) or [self.model]
+        if auto and getattr(self, "_last_ok", None) in candidates:   # start with the model that worked last time
+            candidates.remove(self._last_ok); candidates.insert(0, self._last_ok)
         for _ in range(MAX_TOOL_ROUNDS + 1):
-            body = {"model": self.model, "messages": messages,
-                    **({"models": [self.model] + [m for m in OPENROUTER_FALLBACKS if m != self.model]}
-                       if self.model.endswith(":free") else {}), "tools": tools, "max_tokens": 16000,
-                    "reasoning": {"effort": self.effort}, "usage": {"include": True}}
-            r = self.http.post(OPENROUTER_URL, headers=headers, json=body)
-            if r.status_code != 200:
-                raise RuntimeError(f"OpenRouter {r.status_code}: {r.text[:500]}")
-            data = r.json()
-            if "error" in data:
-                raise RuntimeError(f"OpenRouter error: {data['error']}")
+            data, errors = None, []
+            while candidates:
+                body = {"model": candidates[0], "messages": messages, "tools": tools, "max_tokens": 16000,
+                        "reasoning": {"effort": self.effort}, "usage": {"include": True}}
+                try:
+                    r = self.http.post(OPENROUTER_URL, headers=headers, json=body)
+                    status, data = r.status_code, (r.json() if r.content else {})
+                except (httpx.HTTPError, ValueError) as e:
+                    status, data = 503, {"error": str(e)}
+                if status == 200 and "error" not in data and data.get("choices"):
+                    break
+                if status == 200 and "error" in data:
+                    status = (data["error"] or {}).get("code", 503) if isinstance(data["error"], dict) else 503
+                if status in (401, 403):
+                    raise RuntimeError(f"OpenRouter {status}: clé API refusée")
+                errors.append(f"{candidates[0]}: {status}")
+                if not auto or status not in RETRY_STATUSES:
+                    raise RuntimeError(f"OpenRouter {status}: {str(data)[:400]}")
+                candidates.pop(0); data = None
+            if data is None:
+                raise RuntimeError("OpenRouter 429: aucun modèle gratuit disponible pour le moment (" + "; ".join(errors[:6]) + ")")
+            self._last_ok = self.last_model = candidates[0]
             u = data.get("usage") or {}
             usage["input"] += u.get("prompt_tokens", 0)
             usage["output"] += u.get("completion_tokens", 0)
