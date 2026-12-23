@@ -93,6 +93,9 @@ if question:
                 msg = str(e)
                 if "402" in msg:
                     msg = "Crédit OpenRouter insuffisant. Ajoutez du crédit sur openrouter.ai/settings/credits."
+                elif "quota_jour" in msg:
+                    msg = ("Quota gratuit du jour épuisé (50 requêtes par jour sur le compte OpenRouter, soit une douzaine de questions). "
+                           "Il se réinitialise à 1 h du matin, heure marocaine. Ajouter 10 $ de crédit OpenRouter le porte à 1 000 requêtes par jour.")
                 elif "429" in msg:
                     msg = ("Tous les modèles gratuits sont saturés en ce moment. Réessayez dans quelques minutes. "
                            "Pour un service fiable, ajoutez quelques dollars de crédit OpenRouter et choisissez un modèle payant.")
