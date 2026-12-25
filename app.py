@@ -14,7 +14,7 @@ EXEMPLES = [
 ]
 MODELES = {"Gratuit (choix automatique)": OPENROUTER_MODEL, "Claude Opus (payant, meilleure qualité)": PAID_MODEL}
 NOMS_OUTILS = {"rechercher": "Recherche", "lire_article": "Lecture", "comparer_versions": "Comparaison des éditions"}
-EQUIPE = ["AURHAI Marouane", "ABELOUAH Dalya", "EL MOUDEN Ayoub", "EL HAKIM Yassine", "BOUZAFFOUR Oumayma"]
+EQUIPE = ["BOURDAIM Abdellah", "AURHAI Marouane", "ABELOUAH Dalya", "EL MOUDEN Ayoub", "EL HAKIM Yassine", "BOUZAFFOUR Oumayma"]
 FAQ = [
     ("D'où viennent les réponses ?",
      "Uniquement des 44 textes officiels de la base : Code général des impôts (éditions 2021 à 2025), notes circulaires de la DGI, "
@@ -290,9 +290,11 @@ logo = base64.b64encode(open(os.path.join(ICI, "assets", "encg.png"), "rb").read
 st.markdown('<div class="section" id="equipe"><h2>Équipe</h2>'
             '<div class="sous">Projet réalisé dans le cadre du module Audit et Optimisation fiscale, '
             'encadré par Pr. Fatima OUAHRAOUI.</div></div>', unsafe_allow_html=True)
-for col, nom in zip(st.columns(5), EQUIPE):
-    initiales = "".join(w[0] for w in nom.split()[-1:] + nom.split()[:1])
-    col.markdown(f'<div class="membre"><div class="av">{initiales}</div>{nom}</div>', unsafe_allow_html=True)
+for debut in range(0, len(EQUIPE), 3):
+    for col, nom in zip(st.columns(3), EQUIPE[debut:debut + 3]):
+        initiales = "".join(w[0] for w in nom.split()[-1:] + nom.split()[:1])
+        col.markdown(f'<div class="membre"><div class="av">{initiales}</div>{nom}</div>', unsafe_allow_html=True)
+    st.write("")
 st.markdown(f'<div style="text-align:center;margin-top:34px"><img src="data:image/png;base64,{logo}" style="max-width:420px;width:80%"></div>'
             '<div class="pied">Information générale, pas un conseil fiscal ou juridique · Base documentaire arrêtée à la loi de finances 2025</div>',
             unsafe_allow_html=True)
