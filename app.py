@@ -52,7 +52,7 @@ THEMES = {
                         "radial-gradient(700px 400px at 10% 30%, rgba(56,189,248,.14), transparent 70%),"
                         "linear-gradient(180deg, #f6f4ff 0%, #ffffff 60%)"),
 }
-THEME = THEMES.get(os.environ.get("TAX_THEME", "marine"), THEMES["marine"])
+THEME = THEMES.get(os.environ.get("TAX_THEME", "emeraude"), THEMES["marine"])
 VARS = (":root{--bleu:%(bleu)s;--bleu2:%(bleu2)s;--doux:%(doux)s;--bord:%(bord)s;--ombre:%(ombre)s;"
         "--encre:#111827;--gris:#5b6475;--ligne:#e5e8ef}" % THEME)
 
