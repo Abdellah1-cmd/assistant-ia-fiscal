@@ -36,15 +36,32 @@ FAQ = [
 
 st.set_page_config(page_title="Assistant IA Fiscal Marocain", page_icon="⚖️", layout="wide", initial_sidebar_state="collapsed")
 
+THEMES = {
+    "marine": dict(bleu="#1f3a7a", bleu2="#2f56b0", doux="#eef2fb", bord="#d4ddf2", ombre="rgba(31,58,122,.07)",
+                   fond="radial-gradient(900px 380px at 50% 0%, rgba(47,86,176,.13), transparent 70%),"
+                        "linear-gradient(#eef1f7 1px, transparent 1px) 0 0/64px 64px,"
+                        "linear-gradient(90deg, #eef1f7 1px, transparent 1px) 0 0/64px 64px, #fbfcfe"),
+    "emeraude": dict(bleu="#0f6b4f", bleu2="#15936c", doux="#e6f3ec", bord="#c3e3d3", ombre="rgba(15,107,79,.09)",
+                     fond="radial-gradient(800px 360px at 50% 0%, rgba(214,170,80,.20), transparent 70%),"
+                          "radial-gradient(#e6dcc6 1.1px, transparent 1.3px) 0 0/22px 22px, #fbf7ee"),
+    "terracotta": dict(bleu="#9c4220", bleu2="#c25a30", doux="#f8ebe2", bord="#eccfbe", ombre="rgba(156,66,32,.09)",
+                       fond="radial-gradient(600px 420px at 12% 8%, rgba(240,180,140,.35), transparent 70%),"
+                            "radial-gradient(640px 460px at 88% 18%, rgba(232,160,170,.25), transparent 70%), #fffaf5"),
+    "indigo": dict(bleu="#4433c4", bleu2="#6a5af9", doux="#efedff", bord="#dad5ff", ombre="rgba(68,51,196,.10)",
+                   fond="radial-gradient(700px 400px at 80% 0%, rgba(106,90,249,.20), transparent 70%),"
+                        "radial-gradient(700px 400px at 10% 30%, rgba(56,189,248,.14), transparent 70%),"
+                        "linear-gradient(180deg, #f6f4ff 0%, #ffffff 60%)"),
+}
+THEME = THEMES.get(os.environ.get("TAX_THEME", "marine"), THEMES["marine"])
+VARS = (":root{--bleu:%(bleu)s;--bleu2:%(bleu2)s;--doux:%(doux)s;--bord:%(bord)s;--ombre:%(ombre)s;"
+        "--encre:#111827;--gris:#5b6475;--ligne:#e5e8ef}" % THEME)
+
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Inter:wght@400;500;600&display=swap');
-:root{--bleu:#1f3a7a;--bleu2:#2f56b0;--encre:#111827;--gris:#5b6475;--ligne:#e5e8ef}
+__THEME_VARS__
 html, body, [class*="css"], .stMarkdown, p, li, button, input, textarea{font-family:'Inter',sans-serif}
 header[data-testid="stHeader"], [data-testid="stToolbar"], #MainMenu, footer{display:none !important}
-.stApp{background:
-  radial-gradient(900px 380px at 50% 0%, rgba(47,86,176,.13), transparent 70%),
-  linear-gradient(#eef1f7 1px, transparent 1px) 0 0/64px 64px,
-  linear-gradient(90deg, #eef1f7 1px, transparent 1px) 0 0/64px 64px, #fbfcfe}
+.stApp{background:__THEME_FOND__}
 .block-container{max-width:1080px;padding-top:0 !important}
 .nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--ligne);margin-bottom:8px}
 .marque{display:flex;align-items:center;gap:10px;font-family:'Plus Jakarta Sans';font-weight:800;font-size:1.25rem;color:var(--encre)}
@@ -56,31 +73,31 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], #MainMenu, footer{dis
 .hero h1, .hero h1 span{font-family:'Plus Jakarta Sans' !important;font-weight:800 !important;font-size:3.1rem !important;line-height:1.12 !important;letter-spacing:-.02em;color:var(--encre) !important;padding:0 !important;margin:16px auto 14px;max-width:820px}
 .hero h1 .accent{color:var(--bleu2) !important}
 .hero p{color:var(--gris);font-size:1.15rem;max-width:700px;margin:0 auto}
-[data-testid="stForm"]{background:#fff;border:1px solid var(--ligne);border-radius:20px;padding:18px 20px 10px;box-shadow:0 10px 30px rgba(31,58,122,.08)}
+[data-testid="stForm"]{background:#fff;border:1px solid var(--ligne);border-radius:20px;padding:18px 20px 10px;box-shadow:0 10px 30px var(--ombre)}
 [data-testid="stForm"] textarea{border:none !important;font-size:1.05rem;background:#fff !important}
 [data-testid="stForm"] [data-testid="stTextArea"] > div{border:none !important}
 [data-testid="stFormSubmitButton"] button{background:var(--bleu) !important;color:#fff !important;border-radius:999px !important;border:none !important;padding:8px 22px !important;font-weight:600}
 .st-key-exemples .stButton button{background:#fff;border:1px solid var(--ligne);border-radius:14px;padding:14px 16px;justify-content:flex-start;text-align:left;color:var(--encre);min-height:64px;width:100%}
 .st-key-exemples .stButton button p{white-space:normal;text-align:left}
 .st-key-exemples .stButton button:hover{border-color:var(--bleu2);color:var(--bleu)}
-.st-key-options .stButton button, .st-key-options [data-testid="stPopover"] button{border-radius:999px;background:#eef2fb;color:var(--bleu);border:1px solid #d4ddf2;white-space:nowrap}
-[class*="st-key-rep"]{background:#fff;border:1px solid var(--ligne);border-radius:16px;padding:22px 26px;margin:14px 0;box-shadow:0 4px 18px rgba(31,58,122,.05)}
+.st-key-options .stButton button, .st-key-options [data-testid="stPopover"] button{border-radius:999px;background:var(--doux);color:var(--bleu);border:1px solid var(--bord);white-space:nowrap}
+[class*="st-key-rep"]{background:#fff;border:1px solid var(--ligne);border-radius:16px;padding:22px 26px;margin:14px 0;box-shadow:0 4px 18px var(--ombre)}
 .carte-q .q{font-family:'Plus Jakarta Sans';font-weight:700;color:var(--bleu);font-size:1.12rem;margin-bottom:6px}
 .etapes{color:var(--gris);font-size:.86rem;margin-bottom:10px}
 .refs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.ref{background:#eef2fb;color:var(--bleu);border:1px solid #d4ddf2;border-radius:999px;padding:4px 12px;font-size:.85rem;font-weight:500}
+.ref{background:var(--doux);color:var(--bleu);border:1px solid var(--bord);border-radius:999px;padding:4px 12px;font-size:.85rem;font-weight:500}
 .extrait{background:#f7f8fb;border-left:3px solid var(--bleu2);border-radius:8px;padding:12px 14px;margin-top:10px;font-size:.88rem;color:#333}
 .section{padding:56px 0 8px;border-top:1px solid var(--ligne);margin-top:40px}
 .section h2{font-family:'Plus Jakarta Sans';font-weight:800;font-size:2.1rem;color:var(--encre);margin-bottom:4px}
 .section .sous{color:var(--gris);font-size:1.05rem;margin-bottom:22px}
 .etape{background:#fff;border:1px solid var(--ligne);border-radius:16px;padding:20px;height:100%}
-.etape .n{width:34px;height:34px;border-radius:50%;background:#eef2fb;color:var(--bleu);font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.etape .n{width:34px;height:34px;border-radius:50%;background:var(--doux);color:var(--bleu);font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
 .etape b{font-family:'Plus Jakarta Sans';font-size:1.05rem}
 .etape p{color:var(--gris);font-size:.93rem;margin:6px 0 0}
 .membre{background:#fff;border:1px solid var(--ligne);border-radius:14px;padding:16px;text-align:center;font-weight:600;color:var(--encre)}
 .membre .av{width:44px;height:44px;border-radius:50%;background:var(--bleu);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-weight:700}
 .pied{color:#8a92a3;font-size:.82rem;text-align:center;padding:30px 0}
-</style>""", unsafe_allow_html=True)
+</style>""".replace("__THEME_VARS__", VARS).replace("__THEME_FOND__", THEME["fond"]), unsafe_allow_html=True)
 
 
 @st.cache_resource(show_spinner="Chargement de la base juridique…")
